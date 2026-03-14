@@ -964,6 +964,15 @@ footer {
 }
 
 @media (max-width: 980px) {
+  #header {
+    position: relative;
+    inset: auto;
+  }
+
+  .wrapper {
+    padding-top: 24px;
+  }
+
   .nav-menu-btn {
     display: block;
     margin-left: 2px;
@@ -972,9 +981,10 @@ footer {
 
   .nav-menu {
     display: none;
-    position: fixed;
-    inset: 90px 16px auto 16px;
-    width: auto;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
     border: 1px solid var(--border);
     border-radius: 14px;
     box-shadow: var(--shadow);
