@@ -1041,4 +1041,21 @@ footer {
   .modal-gallery {
     grid-template-columns: 1fr;
   }
+
+  #contact .row {
+    padding-inline: 8px;
+    gap: 16px;
+  }
+
+  #contact .col {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #contact .contact-info,
+  #contact .form-control {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
 }
