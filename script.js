@@ -16,6 +16,9 @@ const modalDescription = document.getElementById("modal-description");
 const modalVideo = document.getElementById("modal-video");
 const modalGallery = document.getElementById("modal-gallery");
 
+let screenshotViewer = null;
+let screenshotViewerImage = null;
+
 const EMAILJS_CONFIG = {
   publicKey: "QMhBNxJ1nJVhPntkH",
   serviceId: "service_ji4keno",
@@ -356,6 +359,8 @@ function openProjectModal(index) {
     const img = document.createElement("img");
     img.src = screenshot.src;
     img.alt = project.title + " - " + screenshot.title;
+    img.className = "modal-clickable-shot";
+    img.loading = "lazy";
 
     const caption = document.createElement("figcaption");
     caption.className = "modal-shot-meta";
@@ -380,8 +385,56 @@ function closeProjectModal() {
   projectModal.setAttribute("aria-hidden", "true");
 }
 
+function initializeScreenshotViewer() {
+  screenshotViewer = document.createElement("div");
+  screenshotViewer.className = "screenshot-viewer";
+  screenshotViewer.id = "screenshot-viewer";
+  screenshotViewer.setAttribute("aria-hidden", "true");
+  screenshotViewer.innerHTML =
+    "<button type='button' class='screenshot-viewer-close' aria-label='Close screenshot preview'>&times;</button>" +
+    "<img class='screenshot-viewer-image' alt='Project screenshot preview'>";
+
+  document.body.appendChild(screenshotViewer);
+  screenshotViewerImage = screenshotViewer.querySelector(
+    ".screenshot-viewer-image",
+  );
+
+  const closeButton = screenshotViewer.querySelector(
+    ".screenshot-viewer-close",
+  );
+  closeButton.addEventListener("click", closeScreenshotViewer);
+
+  screenshotViewer.addEventListener("click", (event) => {
+    if (event.target === screenshotViewer) {
+      closeScreenshotViewer();
+    }
+  });
+}
+
+function openScreenshotViewer(src, alt) {
+  if (!screenshotViewer || !screenshotViewerImage) {
+    return;
+  }
+
+  screenshotViewerImage.src = src;
+  screenshotViewerImage.alt = alt;
+  screenshotViewer.classList.add("show");
+  screenshotViewer.setAttribute("aria-hidden", "false");
+}
+
+function closeScreenshotViewer() {
+  if (!screenshotViewer || !screenshotViewerImage) {
+    return;
+  }
+
+  screenshotViewer.classList.remove("show");
+  screenshotViewer.setAttribute("aria-hidden", "true");
+  screenshotViewerImage.src = "";
+}
+
 function initializeProjects() {
   renderProjects();
+  initializeScreenshotViewer();
 
   projectGrid.addEventListener("click", (event) => {
     const target = event.target;
@@ -399,9 +452,29 @@ function initializeProjects() {
   });
 
   closeModalBtn.addEventListener("click", closeProjectModal);
+
+  modalGallery.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLImageElement)) {
+      return;
+    }
+
+    if (!target.classList.contains("modal-clickable-shot")) {
+      return;
+    }
+
+    openScreenshotViewer(target.src, target.alt);
+  });
+
   projectModal.addEventListener("click", (event) => {
     if (event.target === projectModal) {
       closeProjectModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeScreenshotViewer();
     }
   });
 }
